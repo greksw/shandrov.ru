@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import SiteHeader from "../../../components/SiteHeader.astro";
+import SiteFooter from "../../../components/SiteFooter.astro";
+---
+<BaseLayout title="Veyon Fleet v1.6 — миграция 82 компьютеров | Tudor Shandrov" description="Production-кейс: миграция 82 доменных Windows-компьютеров на Veyon 4.11.6 через GPO, безопасное удаление Interception и контролируемый аудит." lang="ru">
+  <SiteHeader lang="ru" />
+  <main class="container">
+    <a class="back" href="/#projects">← Все проекты</a>
+    <p class="eyebrow">PRODUCTION CASE / WINDOWS AUTOMATION / 16.12.2026</p>
+    <h1>Veyon Fleet v1.6: <span>82 рабочих станции.</span></h1>
+    <p class="lead">Контролируемая миграция с Veyon 4.11.3/4.11.4 на закреплённую версию 4.11.6 через Active Directory GPO и PowerShell 5.1. Сложность заключалась не в установке EXE, а в безопасном удалении драйверов ввода Interception и сохранении управляемости Windows.</p>
+    <section class="metrics"><div><strong>82/82</strong><span>Накопленно подтверждены</span></div><div><strong>100%</strong><span>Исторический статус Verified</span></div><div><strong>16.12.2026</strong><span>Завершение миграции</span></div></section>
+    <section><h2>Задача и ограничения</h2><p>Отключить использование Interception, штатно удалить драйверы из классовых UpperFilters клавиатуры и мыши, сохранить системные и защитные фильтры, исключить принудительные перезагрузки при пользовательских сеансах и не считать отключённые машины неисправными.</p></section>
+    <section><h2>Решение</h2><p>Отдельная пилотная GPO запускала Fleet Startup Script под LOCAL SYSTEM. Автомат состояний <code>New → AwaitingReboot1 → AwaitingReboot2 → ReadyToUpgrade → Success</code> отслеживал необходимость согласованных загрузок. Установочный пакет закреплялся по SHA256 и подписи, проверял службы, конфигурацию и firewall TCP/11100. Независимый read-only аудитор сохранял CSV и историю изменений.</p></section>
+    <section><h2>Нештатные случаи</h2><p>Скрипт проверки научили различать остановленные драйверы и полностью удалённые службы (Windows error 1060). Компьютер с уже установленной целевой версией был принят штатным механизмом Fleet без повторного запуска установщика. Недоступность ПК в текущем опросе не приравнивалась к откату ранее успешной миграции.</p></section>
+    <section><h2>Результат и доказуемость</h2><p>К 16 декабря все 82 компьютера целевой группы накопленно подтвердили <code>Success / Verified</code>. Это не одновременный аудит 82 онлайн-хостов. Неподдерживаемый 32-битный ПК был исключён заранее. Отдельное длительное наблюдение за стабильностью RDP остаётся необходимым: сама миграция не доказывает исчезновение всех проблем.</p></section>
+    <section><h2>Технические материалы</h2><p><a href="https://notes.shandrov.ru/ru/notes/windows/veyon-fleet-v16-controlled-migration/">Подробная техническая статья RU</a> · <a href="https://notes.shandrov.ru/notes/windows/veyon-fleet-v16-controlled-migration/">Technical article EN</a> · <a href="https://github.com/greksw/veyon-gpo-deployment/tree/main/fleet-v1.6">Обезличенный read-only пример на GitHub</a></p><p class="disclaimer">Реальные имена, домены, внутренние IP-адреса, GPO и корпоративные хеши не публикуются. В открытом доступе — адаптированные материалы, не production-пакет.</p></section>
+  </main>
+  <SiteFooter lang="ru" />
+  <style>
+    .container{width:min(calc(100% - 42px),900px);margin:0 auto;padding:65px 0 105px}
+    .back{display:inline-block;color:var(--muted-strong);font-size:13px;margin-bottom:56px}
+    .eyebrow{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:.1em}
+    h1{font-size:clamp(42px,6vw,74px);line-height:1.08;letter-spacing:-.045em;margin:16px 0 26px}
+    h1 span{color:var(--blue)}.lead{font-size:19px;color:var(--muted-strong);line-height:1.75}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-block:1px solid var(--border);padding:32px 0;margin:42px 0}
+    .metrics div{display:flex;flex-direction:column;gap:8px}.metrics strong{font-size:27px}.metrics span{font-size:12px;color:var(--muted)}
+    section{margin:40px 0}h2{font-size:28px;margin:0 0 16px}section p{line-height:1.85;color:var(--muted-strong)}
+    a{color:var(--blue)}code{overflow-wrap:anywhere}.disclaimer{font-size:13px;border-top:1px solid var(--border);padding-top:22px}
+    @media(max-width:650px){.metrics{grid-template-columns:1fr}}
+  </style>
+</BaseLayout>
