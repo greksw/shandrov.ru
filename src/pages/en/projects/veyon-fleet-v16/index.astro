@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import SiteHeader from "../../../../components/SiteHeader.astro";
+import SiteFooter from "../../../../components/SiteFooter.astro";
+---
+<BaseLayout title="Veyon Fleet v1.6 — 82-endpoint migration | Tudor Shandrov" description="Production case: controlled GPO migration of 82 Windows machines to Veyon 4.11.6, removal of Interception input filters and read-only verification." lang="en">
+  <SiteHeader lang="en" />
+  <main class="container">
+    <a class="back" href="/en/#projects">← All projects</a>
+    <p class="eyebrow">PRODUCTION CASE / WINDOWS AUTOMATION / 16 DEC 2026</p>
+    <h1>Veyon Fleet v1.6: <span>82 endpoints.</span></h1>
+    <p class="lead">Controlled migration from Veyon 4.11.3/4.11.4 to pinned 4.11.6 using Active Directory GPO and PowerShell 5.1. The hard part was removing the Interception input drivers without sacrificing endpoint availability or user work.</p>
+    <section class="metrics"><div><strong>82/82</strong><span>Cumulative verification</span></div><div><strong>100%</strong><span>Historical Verified status</span></div><div><strong>16 Dec 2026</strong><span>Rollout complete</span></div></section>
+    <section><h2>Scope and safety</h2><p>Disable Interception, remove its keyboard and mouse UpperFilters safely without touching Windows or security-product filters, never force maintenance reboots with logged-on users, and distinguish unreachable hosts from actual deployment failures.</p></section>
+    <section><h2>Architecture</h2><p>A dedicated pilot GPO launched a SYSTEM Startup Script with a reboot-aware state machine: <code>New → AwaitingReboot1 → AwaitingReboot2 → ReadyToUpgrade → Success</code>. A pinned installer verified SHA256, Authenticode, service, configuration and TCP/11100 firewall state. A separate read-only controller maintained CSV reports and audit history.</p></section>
+    <section><h2>Edge cases</h2><p>The audit was corrected to accept both stopped Interception services and services fully removed (SC error 1060). A pre-upgraded machine was admitted into Fleet without repeating the executable installation. Offline hosts were not counted as migrations that regressed.</p></section>
+    <section><h2>Outcome and evidence</h2><p>By 16 December, all 82 in-scope hosts had cumulative <code>Success / Verified</code> records; this does not imply all 82 were online simultaneously. An unsupported 32-bit machine was excluded from the denominator. Longer-term monitoring is needed to establish the full RDP stability outcome.</p></section>
+    <section><h2>References</h2><p><a href="https://notes.shandrov.ru/notes/windows/veyon-fleet-v16-controlled-migration/">Technical article EN</a> · <a href="https://notes.shandrov.ru/ru/notes/windows/veyon-fleet-v16-controlled-migration/">RU article</a> · <a href="https://github.com/greksw/veyon-gpo-deployment/tree/main/fleet-v1.6">Anonymized read-only audit example</a></p><p class="disclaimer">Real identities, domains, addresses, GPOs and corporate package hashes are omitted. Published code is an adapted teaching example, not a production deployment bundle.</p></section>
+  </main>
+  <SiteFooter lang="en" />
+  <style>
+    .container{width:min(calc(100% - 42px),900px);margin:0 auto;padding:65px 0 105px}
+    .back{display:inline-block;color:var(--muted-strong);font-size:13px;margin-bottom:56px}
+    .eyebrow{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:.1em}
+    h1{font-size:clamp(42px,6vw,74px);line-height:1.08;letter-spacing:-.045em;margin:16px 0 26px}
+    h1 span{color:var(--blue)}.lead{font-size:19px;color:var(--muted-strong);line-height:1.75}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-block:1px solid var(--border);padding:32px 0;margin:42px 0}
+    .metrics div{display:flex;flex-direction:column;gap:8px}.metrics strong{font-size:27px}.metrics span{font-size:12px;color:var(--muted)}
+    section{margin:40px 0}h2{font-size:28px;margin:0 0 16px}section p{line-height:1.85;color:var(--muted-strong)}
+    a{color:var(--blue)}code{overflow-wrap:anywhere}.disclaimer{font-size:13px;border-top:1px solid var(--border);padding-top:22px}
+    @media(max-width:650px){.metrics{grid-template-columns:1fr}}
+  </style>
+</BaseLayout>
