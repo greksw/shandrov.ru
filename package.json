@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && python3 scripts/seo.py",
     "preview": "astro preview",
     "astro": "astro"
   },

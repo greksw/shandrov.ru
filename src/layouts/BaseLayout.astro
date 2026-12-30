@@ -41,6 +41,22 @@ const socialImage = new URL(image, Astro.site);
  * x-default therefore points to the Russian counterpart.
  */
 const defaultUrl = ruUrl;
+const person = { "@type": "Person", "@id": "https://shandrov.ru/#person", name: "Tudor Shandrov",
+  url: "https://shandrov.ru/", sameAs: ["https://github.com/greksw"] };
+const profile = ruPath === "/" || ruPath === "/resume/";
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    person,
+    { "@type": "WebSite", "@id": "https://shandrov.ru/#website", url: "https://shandrov.ru/",
+      name: "Tudor Shandrov", author: { "@id": person["@id"] } },
+    { "@type": profile ? "ProfilePage" : "WebPage",
+      name: title, description, url: canonical.href, inLanguage: lang,
+      isPartOf: { "@id": "https://shandrov.ru/#website" },
+      ...(profile ? { mainEntity: { "@id": person["@id"] } } : {}),
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -173,6 +189,7 @@ const defaultUrl = ruUrl;
 
     <title>{title}</title>
 
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replaceAll("<", "\\u003c")} />
     <slot name="head" />
   </head>
 

@@ -1,5 +1,85 @@
 shandrov.ru {
+	log {
+		output file /var/log/caddy/seo/shandrov.json {
+			roll_size 50MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format json
+	}
 	root * /srv/www/shandrov.ru/current
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=604800"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		Content-Security-Policy "default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; media-src 'none'; worker-src 'none'"
+		-Server
+	}
+
+	@matrix_client path /.well-known/matrix/client
+
+	header @matrix_client {
+		Content-Type "application/json"
+		Access-Control-Allow-Origin "*"
+	}
+
+	respond @matrix_client `{"m.homeserver":{"base_url":"https://matrix.shandrov.ru"},"org.matrix.msc4143.rtc_foci":[{"type":"livekit","livekit_service_url":"https://rtc.shandrov.ru/livekit/jwt"}]}` 200
+
+	@matrix_server path /.well-known/matrix/server
+
+	header @matrix_server {
+		Content-Type "application/json"
+	}
+
+	respond @matrix_server `{"m.server":"matrix.shandrov.ru:443"}` 200
+
+	file_server
+
+	handle_errors {
+		@not_found expression `{http.error.status_code} == 404`
+
+		handle @not_found {
+			header {
+				Strict-Transport-Security "max-age=604800"
+				X-Content-Type-Options "nosniff"
+				X-Frame-Options "DENY"
+				Referrer-Policy "strict-origin-when-cross-origin"
+				Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+				Content-Security-Policy "default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; media-src 'none'; worker-src 'none'"
+				-Server
+			}
+
+			rewrite * /404.html
+			file_server
+		}
+	}
+}
+
+www.shandrov.ru {
+	header {
+		Strict-Transport-Security "max-age=604800"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	redir https://shandrov.ru{uri} permanent
+}
+
+notes.shandrov.ru {
+	log {
+		output file /var/log/caddy/seo/notes.json {
+			roll_size 50MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+		format json
+	}
+	root * /srv/www/notes.shandrov.ru/current
 	encode zstd gzip
 
 	header {
@@ -34,13 +114,7 @@ shandrov.ru {
 	}
 }
 
-www.shandrov.ru {
-	header {
-		Strict-Transport-Security "max-age=604800"
-		X-Content-Type-Options "nosniff"
-		Referrer-Policy "strict-origin-when-cross-origin"
-		-Server
-	}
-
-	redir https://shandrov.ru{uri} permanent
+runer.su, www.runer.su {
+	header -Server
+	redir https://notes.shandrov.ru/ permanent
 }

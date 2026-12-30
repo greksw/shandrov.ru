@@ -1,3 +1,7 @@
+> Shared configuration for both sites, Matrix discovery and redirects.
+> Provide /var/log/caddy/seo owned by caddy with mode 0700 before validation.
+> Site deployments publish dist/ only. Review server changes separately.
+
 # Caddy configuration
 
 Production web server configuration for `shandrov.ru`.
