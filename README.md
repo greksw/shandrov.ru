@@ -67,7 +67,17 @@ No open-source license has been selected for this repository.
 
 Run `npm ci` and `npm run build` with Node 24 and Python 3.10+.
 The final step checks generated HTML against the Astro sitemap, validates
-canonical URLs, H1, robots and reciprocal language links, and reports local
-directory links that need review. It publishes a direct `/sitemap.xml`
+canonical URLs, H1, robots and reciprocal language links, and rejects broken local
+directory links. It publishes a direct `/sitemap.xml`
 while preserving `/sitemap-index.xml` and `/sitemap-0.xml`.
 Only content with a documented modification date gets a lastmod value.
+
+## Content dates
+
+When adding a page or materially changing its content, links or structured
+data, update the corresponding path in `scripts/content-dates.json` with
+the actual ISO date (YYYY-MM-DD). Initial values come from the page commits
+through 3c114c35. Review both languages separately. Do not refresh dates
+for rebuilds or styling alone. Remove retired routes from the map.
+The build also validates JSON-LD entity references, PNG dimensions,
+social tags, unique titles and descriptions, and internal directory links.
