@@ -51,7 +51,7 @@ const schema = {
     { "@type": "WebSite", "@id": "https://shandrov.ru/#website", url: "https://shandrov.ru/",
       name: "Tudor Shandrov", author: { "@id": person["@id"] } },
     { "@type": profile ? "ProfilePage" : "WebPage",
-      name: title, description, url: canonical.href, inLanguage: lang,
+      name: title, description, image: socialImage.href, url: canonical.href, inLanguage: lang,
       isPartOf: { "@id": "https://shandrov.ru/#website" },
       ...(profile ? { mainEntity: { "@id": person["@id"] } } : {}),
     },
