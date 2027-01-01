@@ -134,3 +134,21 @@ jobs:
              ls -1dt release-* 2>/dev/null |
              tail -n +6 |
              xargs -r rm -rf --'
+
+      - name: Notify IndexNow after successful production deployment
+        if: success() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          trap 'echo "::warning::IndexNow incomplete. Check this step before the next deploy."' ERR
+          work=$(mktemp -d)
+          remote=(ssh -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=12 -i ~/.ssh/id_ed25519 "${DEPLOY_USER}@${DEPLOY_HOST}")
+          "${remote[@]}" 'if test -e .indexnow-shandrov.ru.json; then cat .indexnow-shandrov.ru.json; else echo INITIAL; fi' > "$work/previous"
+          python3 scripts/indexnow.py --publish "$work/previous" "$work/current"
+          if ! cmp -s "$work/previous" "$work/current"; then
+            "${remote[@]}" 'set -eu; umask 077; tmp=$(mktemp .indexnow.XXXXXXXX); cat > "$tmp"; mv -f "$tmp" .indexnow-shandrov.ru.json' < "$work/current"
+          fi
