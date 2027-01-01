@@ -37,6 +37,10 @@ shandrov.ru {
 
 	respond @matrix_server `{"m.server":"matrix.shandrov.ru:443"}` 200
 
+	# Do not serve private files, even if copied into the release.
+	@private path_regexp private `(?i)(^|/)(\.(env|netrc|pypirc|npmrc|git|svn|hg|ssh|aws|docker|htpasswd|htaccess)($|[./~_-])|(secrets?\.json|credentials\.json|id_rsa|id_ed25519)($|[./~_-])|[^/]+\.(pem|p12|pfx|key|jks|kdbx|sql)($|[.~]))`
+	respond @private 404
+
 	file_server
 
 	handle_errors {
@@ -91,6 +95,10 @@ notes.shandrov.ru {
 		Content-Security-Policy "default-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; media-src 'none'; worker-src 'none'"
 		-Server
 	}
+
+	# Do not serve private files, even if copied into the release.
+	@private path_regexp private `(?i)(^|/)(\.(env|netrc|pypirc|npmrc|git|svn|hg|ssh|aws|docker|htpasswd|htaccess)($|[./~_-])|(secrets?\.json|credentials\.json|id_rsa|id_ed25519)($|[./~_-])|[^/]+\.(pem|p12|pfx|key|jks|kdbx|sql)($|[.~]))`
+	respond @private 404
 
 	file_server
 

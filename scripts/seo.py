@@ -180,4 +180,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from publication_guard import check
     main()
+    check(ROOT)
